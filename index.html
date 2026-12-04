@@ -2,116 +2,466 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>InterNal-Booking For TIS Company</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TIS Booking">
+<meta name="format-detection" content="telephone=no">
+<title>TIS Internal Booking</title>
+
 <style>
-  body, html {
-    margin: 0;
-    height: 100%;
-    width: 100%;
-    background: #f0f0f0;
-    font-family: sans-serif;
-    overflow: hidden;
+:root {
+  --navy: #10243a;
+  --blue: #2463a6;
+  --bg: #f1f4f8;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+               Roboto, Arial, sans-serif;
+  overscroll-behavior: none;
+}
+
+body {
+  position: fixed;
+  inset: 0;
+  user-select: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+}
+
+#header {
+  flex: 0 0 auto;
+  min-height: calc(55px + var(--safe-top));
+  padding: calc(8px + var(--safe-top)) 16px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background: linear-gradient(120deg, #10243a, #1c4772);
+  box-shadow: 0 2px 12px rgba(0,0,0,.12);
+  z-index: 5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.logo {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.14);
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.brand-name {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: .4px;
+}
+
+.brand-sub {
+  font-size: 10px;
+  opacity: .72;
+  margin-top: 2px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  opacity: .9;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #5ee0a0;
+  box-shadow: 0 0 8px #5ee0a0;
+}
+
+#main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+#content-iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+
+#content-iframe.visible {
+  opacity: 1;
+}
+
+#loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: #f8fafc;
+  transition: opacity .4s ease, visibility .4s;
+}
+
+#loader.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader-logo {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  color: white;
+  background: var(--navy);
+  border-radius: 17px;
+  font-size: 27px;
+  font-weight: 800;
+  box-shadow: 0 8px 25px rgba(16,36,58,.2);
+}
+
+.loader-title {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--navy);
+}
+
+.loader-sub {
+  color: #8492a3;
+  font-size: 11px;
+}
+
+.progress {
+  width: 150px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #dce4ed;
+}
+
+.progress-inner {
+  width: 35%;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--blue);
+  animation: move 1.3s infinite ease-in-out;
+}
+
+@keyframes move {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(390%); }
+}
+
+#footer {
+  flex: 0 0 auto;
+  min-height: calc(31px + var(--safe-bottom));
+  padding: 7px 12px calc(7px + var(--safe-bottom));
+  text-align: center;
+  color: #8793a2;
+  font-size: 9px;
+  letter-spacing: .35px;
+  background: #fff;
+  border-top: 1px solid #edf0f4;
+}
+
+#connection-error {
+  display: none;
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  padding: 25px;
+  background: #f8fafc;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+}
+
+#connection-error.show {
+  display: flex;
+}
+
+.error-icon {
+  font-size: 38px;
+  margin-bottom: 15px;
+}
+
+.error-title {
+  font-weight: 750;
+  color: var(--navy);
+  font-size: 17px;
+}
+
+.error-detail {
+  color: #718096;
+  font-size: 12px;
+  line-height: 1.8;
+  max-width: 310px;
+  margin: 12px 0 20px;
+}
+
+.action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 43px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 11px;
+  color: white;
+  background: var(--blue);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+  margin: 4px;
+}
+
+.action.secondary {
+  background: #e7edf4;
+  color: var(--navy);
+}
+
+@media (max-width: 600px) {
+  #header {
+    padding-left: 13px;
+    padding-right: 13px;
   }
-  #loader {
-    position: fixed;
-    inset: 0; /* shorthand top:0; left:0; right:0; bottom:0 */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: white;
-    z-index: 999;
-    transition: opacity 1s ease;
-    opacity: 1;
+
+  .brand-name {
+    font-size: 13px;
   }
-  #loader.fadeout {
-    opacity: 0;
-    pointer-events: none;
+
+  #footer {
+    font-size: 8px;
   }
-  .bar-loader {
-    width: 120px;
-    max-width: 60%;
-    height: 14px;
-    background: #ececec;
-    border-radius: 7px;
-    overflow: hidden;
-    position: relative;
-  }
-  .bar-inner {
-    width: 40px;
-    height: 100%;
-    background: #4285f4;
-    border-radius: 7px;
-    position: absolute;
-    left: -40px;
-    animation: barmove 1.5s infinite linear;
-  }
-  @keyframes barmove {
-    0% { left: -40px;}
-    100% { left: 120px;}
-  }
-  #content-iframe {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: none;
-    opacity: 0;
-    transition: opacity 0.8s cubic-bezier(.4,0,.2,1);
-    z-index: 1;
-  }
-  #content-iframe.visible {
-    opacity: 1;
-  }
+}
 </style>
 </head>
+
 <body>
-<div id="loader">
-  <div class="bar-loader">
-    <div class="bar-inner"></div>
-  </div>
+<div id="app">
+
+  <header id="header">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div>
+        <div class="brand-name">TIS INTERNAL BOOKING</div>
+        <div class="brand-sub">Meeting Room Reservation System</div>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      ONLINE
+    </div>
+  </header>
+
+  <main id="main">
+
+    <div id="loader">
+      <div class="loader-logo">T</div>
+      <div class="loader-title">TIS INTERNAL BOOKING</div>
+      <div class="loader-sub">กำลังเชื่อมต่อระบบ กรุณารอสักครู่</div>
+      <div class="progress">
+        <div class="progress-inner"></div>
+      </div>
+    </div>
+
+    <iframe
+      id="content-iframe"
+      title="TIS Internal Booking"
+      src="https://script.google.com/a/macros/ktisgroup.net/s/AKfycbz_Qwycy1gGqrfC8jgudSelHE6eNQrYRw_5pSiIEdOcorYTakHd6htounQc4ToqhN1W/exec"
+      allow="clipboard-read; clipboard-write; fullscreen"
+      allowfullscreen>
+    </iframe>
+
+    <section id="connection-error">
+      <div class="error-icon">!</div>
+      <div class="error-title">ไม่สามารถเชื่อมต่อระบบได้</div>
+      <div class="error-detail">
+        กรุณาตรวจสอบอินเทอร์เน็ต หรือสิทธิ์การเข้าใช้งาน Google Workspace
+        แล้วลองเปิดระบบอีกครั้ง
+      </div>
+      <button class="action" onclick="reloadApp()">ลองเชื่อมต่อใหม่</button>
+      <a class="action secondary"
+         href="https://script.google.com/a/macros/ktisgroup.net/s/AKfycbz_Qwycy1gGqrfC8jgudSelHE6eNQrYRw_5pSiIEdOcorYTakHd6htounQc4ToqhN1W/exec"
+         target="_blank" rel="noopener">
+        เปิดระบบโดยตรง
+      </a>
+    </section>
+
+  </main>
+
+  <footer id="footer">
+    TIS COMPANY · INTERNAL APPLICATION · SECURE ACCESS
+  </footer>
+
 </div>
-<iframe id="content-iframe"
-        src="https://script.google.com/a/macros/ktisgroup.net/s/AKfycbz_Qwycy1gGqrfC8jgudSelHE6eNQrYRw_5pSiIEdOcorYTakHd6htounQc4ToqhN1W/exec">
-</iframe>
+
 <script>
-const loader = document.getElementById('loader');
+(() => {
+  'use strict';
+
+  const APP_URL =
+    'https://script.google.com/a/macros/ktisgroup.net/s/AKfycbz_Qwycy1gGqrfC8jgudSelHE6eNQrYRw_5pSiIEdOcorYTakHd6htounQc4ToqhN1W/exec';
+
   const iframe = document.getElementById('content-iframe');
+  const loader = document.getElementById('loader');
+  const errorBox = document.getElementById('connection-error');
 
-  setTimeout(() => {
-    loader.classList.add('fadeout');
-    setTimeout(() => {
-      loader.style.display = 'none';
-      iframe.classList.add('visible');
-    }, 1000);
-  }, 1500);
+  let loaded = false;
+  let allowExit = false;
+  let exitDialogOpen = false;
+  let loadTimer;
 
-  // ==============================
-  // 🔒 ป้องกันปุ่มย้อนกลับ (Mobile Back)
-  // ==============================
+  function showApp() {
+    loaded = true;
+    clearTimeout(loadTimer);
+    loader.classList.add('hide');
+    iframe.classList.add('visible');
+    errorBox.classList.remove('show');
+  }
 
-  // push state ครั้งแรก
-  history.pushState(null, null, location.href);
+  function showError() {
+    if (!loaded) {
+      loader.classList.add('hide');
+      errorBox.classList.add('show');
+    }
+  }
 
-  window.addEventListener('popstate', function (event) {
-    const confirmExit = confirm('ต้องการออกจากหน้านี้หรือไม่ ?');
+  iframe.addEventListener('load', () => {
+    showApp();
+  });
+
+  function startTimeout() {
+    clearTimeout(loadTimer);
+    loadTimer = setTimeout(() => {
+      if (!loaded) showError();
+    }, 30000);
+  }
+
+  window.reloadApp = function() {
+    loaded = false;
+    errorBox.classList.remove('show');
+    iframe.classList.remove('visible');
+    loader.classList.remove('hide');
+    startTimeout();
+    iframe.src = APP_URL + '?_reload=' + Date.now();
+  };
+
+  startTimeout();
+
+  // BACK BUTTON PROTECTION
+  function pushGuard() {
+    if (!allowExit) {
+      history.pushState(
+        { tisAppGuard: true },
+        '',
+        location.href
+      );
+    }
+  }
+
+  pushGuard();
+
+  window.addEventListener('popstate', () => {
+    if (allowExit) return;
+
+    if (exitDialogOpen) {
+      pushGuard();
+      return;
+    }
+
+    exitDialogOpen = true;
+
+    const confirmExit = window.confirm(
+      'ต้องการออกจากระบบ TIS Internal Booking หรือไม่?'
+    );
+
+    exitDialogOpen = false;
 
     if (confirmExit) {
-      // อนุญาตให้ย้อนกลับจริง
-      history.back();
+      allowExit = true;
     } else {
-      // กันไม่ให้ย้อนกลับ
-      history.pushState(null, null, location.href);
+      pushGuard();
     }
   });
 
-  // ==============================
-  // 🔒 กัน reload / ปิด tab (เสริม)
-  // ==============================
-  window.addEventListener('beforeunload', function (e) {
-    e.preventDefault();
-    e.returnValue = '';
+  // RELOAD / CLOSE WARNING
+  window.addEventListener('beforeunload', (event) => {
+    if (allowExit) return;
+
+    event.preventDefault();
+    event.returnValue = '';
   });
+
+  // Prevent accidental double tap zoom
+  let lastTouchEnd = 0;
+
+  document.addEventListener('touchend', (event) => {
+    const now = Date.now();
+
+    if (now - lastTouchEnd <= 300) {
+      event.preventDefault();
+    }
+
+    lastTouchEnd = now;
+  }, { passive: false });
+
+  // Restore layout after mobile screen rotation
+  window.addEventListener('orientationchange', () => {
+    document.getElementById('app').style.height =
+      window.innerHeight + 'px';
+  });
+
+})();
 </script>
+
 </body>
 </html>
